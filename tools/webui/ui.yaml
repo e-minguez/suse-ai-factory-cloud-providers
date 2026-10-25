@@ -105,6 +105,7 @@ aws:
       - vpc_id
       - {name: public_subnet_ids, widget: json}
       - {name: private_subnet_ids, widget: json}
+      - {name: node_egress_cidrs, widget: cidr_list}
 
 evroc:
   examples:
