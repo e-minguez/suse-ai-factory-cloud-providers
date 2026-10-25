@@ -94,13 +94,15 @@ variable "keep_build_artifacts" {
 
 variable "gpu_pools" {
   type = map(object({
-    instance_type = string
-    count         = optional(number, 1)
-    disk_size_gb  = optional(number)
-    zone          = optional(string)
-    public_ip     = optional(bool, false)
-    kind          = optional(string, "vm")
-    placement     = optional(string)
+    instance_type           = string
+    count                   = optional(number, 1)
+    disk_size_gb            = optional(number)
+    zone                    = optional(string)
+    public_ip               = optional(bool, false)
+    kind                    = optional(string, "vm")
+    placement               = optional(string)
+    market                  = optional(string)
+    capacity_reservation_id = optional(string)
   }))
   default     = {}
   description = "GPU worker pools keyed by pool name, with machine types that include GPUs (g2-standard-*, g4-standard-48 or larger, a2-*, a3-*)."
@@ -108,13 +110,15 @@ variable "gpu_pools" {
 
 variable "worker_pools" {
   type = map(object({
-    instance_type = string
-    count         = optional(number, 1)
-    disk_size_gb  = optional(number)
-    zone          = optional(string)
-    public_ip     = optional(bool, false)
-    kind          = optional(string, "vm")
-    placement     = optional(string)
+    instance_type           = string
+    count                   = optional(number, 1)
+    disk_size_gb            = optional(number)
+    zone                    = optional(string)
+    public_ip               = optional(bool, false)
+    kind                    = optional(string, "vm")
+    placement               = optional(string)
+    market                  = optional(string)
+    capacity_reservation_id = optional(string)
   }))
   default     = {}
   description = "Worker pools without GPUs, keyed by pool name. Same fields and provider limits as gpu_pools."

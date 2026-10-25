@@ -23,6 +23,11 @@ resource "terraform_data" "input_checks" {
     }
 
     precondition {
+      condition     = alltrue([for k, p in local.agent_pools : p.market == null && p.capacity_reservation_id == null])
+      error_message = "worker_pools and gpu_pools market and capacity_reservation_id are not supported and must be null."
+    }
+
+    precondition {
       condition     = length(local.shape_errors) == 0
       error_message = "Invalid instance types: ${join("; ", local.shape_errors)}."
     }
