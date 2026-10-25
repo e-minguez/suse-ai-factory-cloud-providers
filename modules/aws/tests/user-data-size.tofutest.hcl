@@ -262,3 +262,26 @@ run "jumphost_user_data_size_extra_manifest" {
     error_message = "Jumphost user_data is ${nonsensitive(local.jumphost_user_data_bytes)} bytes with a Rancher import manifest, over EC2's 16384."
   }
 }
+
+# An air-gapped cluster: default components plus a mirror with auth and a
+# PEM-sized CA. The worst-case component set above has no room for this.
+run "jumphost_user_data_size_registry_mirror" {
+  command = plan
+
+  variables {
+    components       = ["rancher", "gpu-operator", "local-path-provisioner", "aif-operator"]
+    registry_mirrors = { "*" = { endpoints = ["https://mirror.example.internal:5000"] } }
+    registry_configs = {
+      "mirror.example.internal:5000" = {
+        username = "DUMMY-PULLER"
+        password = "DUMMY-REGISTRY-TOKEN-DUMMY-REGISTRY-TOKEN"
+        ca_pem   = "-----BEGIN TEST FIXTURE-----\nl3jG8RTvlvopGeNwuyCiD4WCd/zpgKUDFT0pyeyiRf5A2Ttrwr+1CZ8tEa8zMMz4\nBW6ta8BEjnt39oA2NpAYTmuddWva0KeK46yUyAXPxpHO/HWJbvU571nja2DMBVWq\nrDb4M9TJj6uB1UkZiPLVd7NMKdAlI9Avx5s69pCKyVJp6lDQLlbYdoAVnoY11je4\nfDaKwqL6BCKqwjKHHkUTr7yQ2Q3dYe8f6yb8skEBWg+Ow48Y5ChrEJYbEFORbB0y\nzoEzgtKpGMX1ELFtsED66+N2Pu2buo0NYANKFVN/YDZRe82Biqoh2Om94+KO5c3w\nTCo8DGFPzWH26gP5KeUlrZXEzCGh2wd7OMiJNnl9JXDgNv/Hp65+u2Zjtd3xdf+y\nkYVDAbzeRvR020nHJK6JrC4dFOfWaHrBBX7KVW1A9bkRsO0s3Gqfrnl/vWnxd2g7\nbTyjdv0mRZWrC8V4esZfXml+j0YoxsqRACTwOP9d+i1KAJnetaOaChN4gBHBoRZ/\n9gJDW/sIyBxlNUwaVnwUagxyYKtY+PLYWSW8FgBhZzJlvtK6GCQCnjQXiGiPZi1n\nuLcCP0BRw/pEBkgOvElUWSpkd5JLre2Qsv06z2lBUTPMFoKaux63Zwceg1prDyNZ\n7dlVyUm5fy7jTIEe0D8urOcHdnCb/KtzwT8peErFXX97OIAT2EmI/9AGgl7uGDSc\nSrebeQoBHNDCT2mPQUG/GzbpTJQv4vSgh+Hac4qOOkt1p2O09soRj66WqbIc1yxs\nxNkkhn7zUEAhDK+ZRBW2mOust5FrIbhk0pVeG5B4NmhkpAhVRtW+TBHR/iOpKEjI\nWOfep+5Yfe0nWwHXhJC4IcNN+5mg/QqJObq8VuK56CAXr4Wbpeu0QQiWvV3KtZC+\n/SaNPziIFWe2eJDYWdcpxejw8w6tW9M409/KrEF1Y1m78SckDquwNBeMf7OqhD2Y\ntAvDg8kg543z5w43rtvxKEye/VjGnDY8NLo70aahkuTzojw0tkDFsDcsHnmo3p7s\nuwKRBo+6PiLCmER5pJ3Y8+XT6XmBq2ib\n-----END TEST FIXTURE-----\n"
+      }
+    }
+  }
+
+  assert {
+    condition     = nonsensitive(local.jumphost_user_data_bytes) <= 12288
+    error_message = "Jumphost user_data is ${nonsensitive(local.jumphost_user_data_bytes)} bytes with a registry mirror and the default components; keep 4 KiB of headroom under EC2's 16384."
+  }
+}
