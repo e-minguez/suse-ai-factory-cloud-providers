@@ -101,8 +101,15 @@ cmd_deploy() {
 cmd_destroy() {
   [ $# -ge 1 ] || die "usage: cluster.sh destroy <name> [deploy.sh args]"
   local name=$1
+  local dir
+  dir=$(cluster_dir "$name")
   shift
-  cmd_deploy "$name" --destroy "$@"
+  [ -e "$dir/deploy.sh" ] || die "$dir/deploy.sh is missing"
+  ( cd "$dir" && ./deploy.sh --destroy "$@" )
+  if [ -d "$CLUSTERS/.register/$name" ]; then
+    rm -rf "$CLUSTERS/.register/$name"
+    say "removed registration state for $name (clusters/.register/$name)"
+  fi
 }
 
 cmd_list() {
