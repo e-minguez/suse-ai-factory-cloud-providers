@@ -1,3 +1,8 @@
 # Only what the manifest lacks: ingress hostname and bootstrap password.
 hostname: ${jsonencode(hostname)}
 bootstrapPassword: ${jsonencode(bootstrap_password)}
+
+# Extend startupProbe timeout to 10 minutes for cold catalog initialization:
+startupProbe:
+  failureThreshold: 60
+  periodSeconds: 10
