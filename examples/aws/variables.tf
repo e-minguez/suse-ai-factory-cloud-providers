@@ -400,3 +400,15 @@ variable "etcd_unsafe_no_fsync" {
   default     = false
   description = "DANGEROUS: disables fsync in etcd (etcd --unsafe-no-fsync), so a host crash or power loss can corrupt etcd and lose the cluster. Only for throwaway clusters on disks too slow for etcd."
 }
+
+variable "node_egress_cidrs" {
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+  nullable    = false
+  description = "CIDRs outside the VPC that control-plane, worker and GPU nodes may reach (the VPC is always allowed; the jumphost stays open). [] confines nodes to the VPC, for an air-gapped cluster with an in-VPC registry mirror."
+
+  validation {
+    condition     = alltrue([for c in var.node_egress_cidrs : can(cidrnetmask(c)) && try(cidrhost(c, 0) == split("/", c)[0], false)])
+    error_message = "node_egress_cidrs entries must be canonical IPv4 CIDRs (no host bits set), for example 203.0.113.0/24."
+  }
+}
