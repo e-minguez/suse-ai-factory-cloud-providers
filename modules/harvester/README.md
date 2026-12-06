@@ -142,6 +142,8 @@ provider from a kubeconfig path ([`examples/harvester`](../../examples/harvester
 | rancher\_bootstrap\_password | Rancher initial admin password; a random one is generated when null. | `string` | `null` | no |
 | rancher\_hostname | Hostname of the Rancher ingress. Null selects a provider-specific default. | `string` | `null` | no |
 | region | Provider region or location. Required by providers that have no region default; the provider module checks it. | `string` | `null` | no |
+| registry\_configs | Per-registry auth and TLS for registries.yaml, keyed by the mirror host (host or host:port). ca\_pem is written next to the file and referenced as its ca\_file. | <pre>map(object({<br/>    username             = optional(string)<br/>    password             = optional(string)<br/>    ca_pem               = optional(string)<br/>    insecure_skip_verify = optional(bool, false)<br/>  }))</pre> | `{}` | no |
+| registry\_mirrors | Containerd mirrors written to /etc/rancher/rke2/registries.yaml, keyed by upstream registry host ("*" matches every host). For private or air-gapped registries; Helm chart repositories are not redirected. | <pre>map(object({<br/>    endpoints = list(string)<br/>    rewrite   = optional(map(string), {})<br/>  }))</pre> | `{}` | no |
 | root\_password\_hash | Crypt hash for the root account (for example from `openssl passwd -6`). | `string` | n/a | yes |
 | security\_admin\_password | NeuVector admin password for the security-management and security-downstream components; a random one is generated when null. | `string` | `null` | no |
 | security\_hostname | Hostname of the NeuVector Manager ingress (security-management). Null selects an sslip.io name from the ingress address. | `string` | `null` | no |

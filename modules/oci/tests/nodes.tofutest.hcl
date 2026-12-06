@@ -284,6 +284,30 @@ run "user_data_over_budget" {
   expect_failures = [oci_core_instance.node]
 }
 
+# An air-gapped cluster: the mirror config goes into the image (jumphost
+# metadata, checked by its precondition), not into the nodes' Ignition.
+run "user_data_registry_mirror" {
+  command = plan
+
+  variables {
+    registry_mirrors = { "*" = { endpoints = ["https://mirror.example.internal:5000"] } }
+    registry_configs = {
+      "mirror.example.internal:5000" = {
+        username = "DUMMY-PULLER"
+        password = "DUMMY-REGISTRY-TOKEN-DUMMY-REGISTRY-TOKEN"
+        ca_pem   = "-----BEGIN CERTIFICATE-----\n${join("\n", [for i in range(20) : format("%064d", i)])}\n-----END CERTIFICATE-----\n"
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for h, i in oci_core_instance.node : !strcontains(base64decode(i.metadata["user_data"]), "registries.yaml")
+    ])
+    error_message = "The mirror config is in the image, not in the nodes' Ignition."
+  }
+}
+
 run "nlb_backends" {
   command = plan
 
