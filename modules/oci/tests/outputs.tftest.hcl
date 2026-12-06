@@ -384,6 +384,16 @@ run "pool_placement_rejected" {
   expect_failures = [terraform_data.input_checks]
 }
 
+run "pool_market_rejected" {
+  command = plan
+
+  variables {
+    worker_pools = { wrk = { instance_type = "VM.Standard.E5.Flex:2x16", count = 1, market = "spot" } }
+  }
+
+  expect_failures = [terraform_data.input_checks]
+}
+
 run "pool_bare_metal_rejected" {
   command = plan
 

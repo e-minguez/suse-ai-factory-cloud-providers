@@ -768,3 +768,13 @@ run "existing_nat_gateway_not_found" {
 
   expect_failures = [data.http.nat_gateway]
 }
+
+run "pool_market_unsupported" {
+  command = plan
+
+  variables {
+    worker_pools = { wrk = { instance_type = "vc2-6c-16gb", count = 1, market = "spot" } }
+  }
+
+  expect_failures = [terraform_data.input_checks]
+}

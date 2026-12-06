@@ -96,6 +96,11 @@ resource "terraform_data" "input_checks" {
     }
 
     precondition {
+      condition     = alltrue([for k, p in local.agent_pools : p.market == null && p.capacity_reservation_id == null])
+      error_message = "worker_pools and gpu_pools market and capacity_reservation_id are not supported and must be null."
+    }
+
+    precondition {
       condition     = alltrue([for k, p in local.agent_pools : p.kind == "vm"])
       error_message = "gpu_pools and worker_pools support kind = \"vm\" only: Harvester has no bare metal instances."
     }
