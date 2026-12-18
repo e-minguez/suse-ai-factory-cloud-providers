@@ -77,9 +77,8 @@ the persisted rebuild counter (`rebuild.auto.tfvars.json`; do not set
 node ([ADR 003](../../docs/decisions/003-rebuild-counter.md)). Run it after any
 change to an image input: credentials or keys baked into the image,
 `components`, `aif_release`, `gpu_driver_*`, `permit_root_ssh`, `node_username`,
-`elemental_image`, `core_platform_override`, `sysext_image_overrides`,
-`image_disk_size`, `fips`. Node-only changes (`gpu_pools`, sizing,
-`admin_cidrs`, `ingress_cidrs`) need no rebuild.
+`elemental_image`, `core_platform_image`, `image_disk_size`, `fips`. Node-only
+changes (`gpu_pools`, sizing, `admin_cidrs`, `ingress_cidrs`) need no rebuild.
 
 Pass 2 writes `pass2.auto.tfvars.json` so a later bare `terraform apply` keeps
 `image_ready = true`.

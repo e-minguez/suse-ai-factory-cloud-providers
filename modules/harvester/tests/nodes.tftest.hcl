@@ -218,9 +218,9 @@ run "vm_shape" {
       for h, v in harvester_virtualmachine.node :
       v.efi && !v.secure_boot && v.machine_type == "q35" && v.disk[0].auto_delete && v.disk[0].bus == "virtio" &&
       v.disk[0].image == "suse-ai-factory-on-harvester/node-image" &&
-      v.cloudinit[0].type == "noCloud" && v.cloudinit[0].user_data_secret_name == h
+      v.cloudinit[0].type == "configDrive" && v.cloudinit[0].user_data_secret_name == h
     ])
-    error_message = "Nodes are EFI q35 VMs with an auto-deleted root disk from the node image, and a NoCloud secret named after them."
+    error_message = "Nodes are EFI q35 VMs with an auto-deleted root disk from the node image, and a config drive secret named after them."
   }
 }
 

@@ -217,10 +217,10 @@ field alone identifies which one a plan is.
 
 ## GPU driver
 
-The release manifest points at `registry.suse.com/third-party/nvidia`, which
-publishes SLES 16.0 driver builds. A 16.0 module does not load on the 16.1 kernel,
-so `gpu_driver_repository` and `gpu_driver_version` default to an experimental
-build. Removal condition: [workarounds](../workarounds.md). On Vultr, the driver has
+The precompiled driver comes from the release manifest
+(`registry.suse.com/third-party/nvidia`); `gpu_driver_repository` and
+`gpu_driver_version` override it. The repository needs a tag for the node's
+exact kernel (`<version>-<uname -r>-sles16.1`). On Vultr, the driver has
 loaded on one plan (`vcg-a40-24c-120g-48vram`, see [Cloud GPU](#cloud-gpu)); bare
 metal GPU plans have not been run.
 

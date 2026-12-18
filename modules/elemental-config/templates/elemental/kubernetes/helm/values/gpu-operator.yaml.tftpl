@@ -1,6 +1,10 @@
-# Overrides the manifest's driver source; see docs/workarounds.md.
-# The operator pulls <repository>/driver:<version>-<uname -r>-sles16.1.
+# Overrides the manifest's driver source; null fields keep the manifest's.
+# The operator pulls <repository>/driver:<version>-<uname -r>-<os>, e.g. sles16.0.
 driver:
+%{ if repository != null ~}
   repository: ${jsonencode(repository)}
+%{ endif ~}
   usePrecompiled: true
+%{ if version != null ~}
   version: ${jsonencode(version)}
+%{ endif ~}

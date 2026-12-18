@@ -36,6 +36,7 @@ module "ai_factory" {
   private_subnet_id           = var.private_subnet_id
   image_rebuild               = var.image_rebuild
   aif_release                 = var.aif_release
+  core_platform_image         = var.core_platform_image
   extra_manifests_dir         = var.extra_manifests_dir
   etcd_unsafe_no_fsync        = var.etcd_unsafe_no_fsync
   components                  = var.components

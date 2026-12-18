@@ -97,21 +97,21 @@ systemd:
         [Install]
         WantedBy=multi-user.target
 %{ endif ~}
-%{ if enable_iscsi_prep ~}
-    # The suse-storage sysext ships iscsid under /usr and nothing under /etc.
-    - name: iscsi-prep.service
+%{ if enable_storage_prereqs ~}
+    # SUSE Storage host prerequisites: dm_crypt, and /etc for the sysext's iscsid.
+    - name: suse-storage-prereqs.service
       enabled: true
       contents: |
         [Unit]
-        Description=Seed /etc for the sysext-delivered open-iSCSI and start iscsid
+        Description=SUSE Storage host prerequisites (dm_crypt, open-iSCSI /etc, iscsid)
         Wants=systemd-sysext.service
         After=systemd-sysext.service local-fs.target
-        ConditionPathExists=/var/lib/elemental/iscsi-prep.sh
+        ConditionPathExists=/var/lib/elemental/suse-storage-prereqs.sh
 
         [Service]
         Type=oneshot
         RemainAfterExit=yes
-        ExecStart=/usr/bin/bash /var/lib/elemental/iscsi-prep.sh
+        ExecStart=/usr/bin/bash /var/lib/elemental/suse-storage-prereqs.sh
 
         [Install]
         WantedBy=multi-user.target
@@ -192,13 +192,13 @@ storage:
         inline: |
           ${indent(10, local_routes_script)}
 %{ endif ~}
-%{ if enable_iscsi_prep ~}
-    - path: /var/lib/elemental/iscsi-prep.sh
+%{ if enable_storage_prereqs ~}
+    - path: /var/lib/elemental/suse-storage-prereqs.sh
       mode: 493 # 0755
       overwrite: true
       contents:
         inline: |
-          ${indent(10, iscsi_prep_script)}
+          ${indent(10, storage_prereqs_script)}
 %{ endif ~}
 %{ for f in extra_files ~}
     - path: ${jsonencode(f.path)}

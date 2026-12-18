@@ -77,7 +77,7 @@ run "vip_traefik" {
       strcontains(output.elemental_files["kubernetes/manifests/traefik-priority.yaml"], "hostPort: 8080"),
       !strcontains(output.elemental_files["kubernetes/manifests/traefik-priority.yaml"], "proxyProtocol"),
       !contains(output.elemental_file_names, "kubernetes/manifests/ingress-nginx-priority.yaml"),
-      output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520",
+      output.build_hash != "d595b158dd6841da1ac7b988671262b9307c5be41ac91d2233cccef1ff8aaf16",
     ])
     error_message = "ingress_vip with traefik must render the pool, L2 advertisement and LoadBalancer config, and change build_hash."
   }

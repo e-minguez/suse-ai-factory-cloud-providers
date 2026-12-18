@@ -37,7 +37,7 @@ changing the node set does not rebuild it.
 ```mermaid
 flowchart TD
     subgraph plan_time ["Plan time (workstation)"]
-        inputs["tfvars, AI Factory release manifest (http),<br/>elemental_image, core_platform_override,<br/>sysext overrides, image_rebuild"]
+        inputs["tfvars, AI Factory release manifest (http),<br/>elemental_image, core_platform_image,<br/>image_rebuild"]
         ec["modules/elemental-config<br/>Elemental, RKE2 and Helm files"]
         ign["modules/elemental-config<br/>per-node Ignition (user_data)"]
         hash["build_hash → build_id"]

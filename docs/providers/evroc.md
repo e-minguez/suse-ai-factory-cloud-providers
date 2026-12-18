@@ -12,8 +12,7 @@ what happens when those two properties meet evroc.
 
 Provider: [`evroc-oss/evroc`](https://registry.terraform.io/providers/evroc-oss/evroc),
 `~> 0.9.4`. Attribute names are from that schema. Workarounds tied to upstream
-defects (load-balancer 409 retry, beta OS image, GPU driver
-override) are listed in [workarounds.md](../workarounds.md) and not repeated here.
+defects (load-balancer 409 retry, load balancer defaults) are listed in [workarounds.md](../workarounds.md) and not repeated here.
 
 ## Passes
 
@@ -132,7 +131,7 @@ Consequences:
 - The zones' images are not compared. OCI tags can move mid-build, and an
   elemental raw image is not reproducible (filesystem UUIDs, GPT GUIDs and
   mtimes differ per run), so results cannot be diffed. Pin digests instead of
-  tags in `elemental_image`, `core_platform_override` and `sysext_image_overrides`.
+  tags in `elemental_image` and `core_platform_image`.
 - Build hosts are destroyed in pass 2, before any node exists, because the
   default 20 vCPU quota does not hold both. `evroc_snapshot.ai_factory` depends
   on that teardown. If pass 2 fails partway, recover with `deploy.sh --rebuild`.
@@ -224,12 +223,9 @@ not rely on a host firewall in the image.
   `by_model`) shows what the webhook will compare. A denied create leaves the
   node's boot disk behind; it stays in state and is removed by lowering
   `count` or by `terraform destroy` (`tofu destroy`).
-- **Driver.** The manifest's precompiled driver
-  (`registry.suse.com/third-party/nvidia`) is published for SLES 16.0 and does
-  not load on the 16.1 kernel (`disagrees about version of symbol
-  module_layout`). The module defaults `gpu_driver_repository` and
-  `gpu_driver_version` to an experimental OBS 16.1 build (see
-  [workarounds.md](../workarounds.md)). The operator pulls
+- **Driver.** The precompiled driver comes from the release manifest
+  (`registry.suse.com/third-party/nvidia`); `gpu_driver_repository` and
+  `gpu_driver_version` override it. The operator pulls
   `<repository>/driver:<version>-<uname -r>-sles16.1`, so the repository needs a
   tag for the node's exact kernel.
 
@@ -454,12 +450,10 @@ Every node boots the same image. Its role comes from per-node Ignition in
   installed system. The module's kernel command line applies from the second
   boot.
 - **OS image and `elemental3ctl`.** The install is run by the `elemental3ctl`
-  inside the OS image. GA 3.0.x ignores `bootloader.initrdExtensions`, so a node
-  installs, reboots and has no Kubernetes, users or sshd
-  (`no config dir at "/usr/lib/ignition/base.d"` in the journal). The module
-  pins a beta 16.1 OS image through `core_platform_override`; see
-  [workarounds.md](../workarounds.md). An installer GRUB title of
-  `SUSE Linux Enterprise Server 16.0` means the GA image booted.
+  inside the OS image; it must be 3.1 or newer, since 3.0.x ignores
+  `bootloader.initrdExtensions` and a node then installs, reboots and has no
+  Kubernetes, users or sshd (`no config dir at "/usr/lib/ignition/base.d"` in
+  the journal). `core_platform_image` selects the OS image.
 
 ## Security
 
