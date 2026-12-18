@@ -64,6 +64,8 @@ module "ai_factory" {
   public_subnet_ids  = var.public_subnet_ids
   private_subnet_ids = var.private_subnet_ids
 
+  node_egress_cidrs = var.node_egress_cidrs
+
   image_rebuild        = var.image_rebuild
   aif_release          = var.aif_release
   extra_manifests_dir  = var.extra_manifests_dir
