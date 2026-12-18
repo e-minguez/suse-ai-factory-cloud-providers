@@ -29,3 +29,4 @@ with `# see docs/decisions/NNN-title.md`.
 - [012](012-oci-module.md) oci module design
 - [013](013-harvester-module.md) harvester module design
 - [014](014-gcp-module.md) gcp module design
+- [016](016-registry-mirrors.md) registry mirrors in the image
