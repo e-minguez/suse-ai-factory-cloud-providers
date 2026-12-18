@@ -146,6 +146,9 @@ nvidia_api_key         = "REPLACE_WITH_YOUR_NVIDIA_NGC_API_KEY"
 # disk_size_gb defaults to 200.
 # gpu_pools = {
 #   a10 = { instance_type = "g5.2xlarge", count = 1, zone = "a" }
+#   # market = "spot", or "capacity-block" with the block's capacity_reservation_id
+#   # (zone and instance_type must match the block); see docs/providers/aws.md.
+#   h200 = { instance_type = "p5e.48xlarge", count = 1, zone = "b", market = "spot" }
 # }
 
 # Replaces (not merges with) any tags map in common-*.tfvars.

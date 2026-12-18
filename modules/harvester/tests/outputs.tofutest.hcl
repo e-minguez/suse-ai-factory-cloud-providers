@@ -306,6 +306,16 @@ run "reject_placement" {
   expect_failures = [terraform_data.input_checks]
 }
 
+run "reject_market" {
+  command = plan
+
+  variables {
+    worker_pools = { wrk = { instance_type = "4x16", market = "spot" } }
+  }
+
+  expect_failures = [terraform_data.input_checks]
+}
+
 run "reject_disk_smaller_than_image" {
   command = plan
 

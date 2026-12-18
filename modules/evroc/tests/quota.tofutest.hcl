@@ -465,3 +465,13 @@ run "gpu_control_plane_image_only" {
     }
   }
 }
+
+run "pool_market_unsupported" {
+  command = plan
+
+  variables {
+    worker_pools = { general = { instance_type = "c1a.m", count = 1, market = "spot" } }
+  }
+
+  expect_failures = [terraform_data.input_checks]
+}
