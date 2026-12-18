@@ -73,7 +73,7 @@ run "two_files" {
   }
 
   assert {
-    condition     = output.build_hash != "9de68d7a562ecd365fa954c1726af797669419765526a3ce9ad34994662207a3"
+    condition     = output.build_hash != "bf6b05076b0b9aebbb92ac8e8f560b0c789783b6ed42d8a844b052191fa32f07"
     error_message = "Extra manifests must feed build_hash."
   }
 
@@ -96,7 +96,7 @@ run "changed_content_changes_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "b28a5e57b2da840642ed5407669cd35c1174bb3a26d29220aad0cefa109dbde6"
+    condition     = output.build_hash != "994a9455f543004e80b288818f85a15aa71fd2960b43371734b495535536e0e4"
     error_message = "A changed manifest must change build_hash."
   }
 }
@@ -109,7 +109,7 @@ run "absolute_path" {
   }
 
   assert {
-    condition     = output.build_hash == "b28a5e57b2da840642ed5407669cd35c1174bb3a26d29220aad0cefa109dbde6"
+    condition     = output.build_hash == "994a9455f543004e80b288818f85a15aa71fd2960b43371734b495535536e0e4"
     error_message = "An absolute path to the same directory must give the same build_hash."
   }
 }
@@ -138,7 +138,7 @@ run "no_yaml_files" {
   }
 
   assert {
-    condition     = output.build_hash == "9de68d7a562ecd365fa954c1726af797669419765526a3ce9ad34994662207a3"
+    condition     = output.build_hash == "bf6b05076b0b9aebbb92ac8e8f560b0c789783b6ed42d8a844b052191fa32f07"
     error_message = "A directory without manifests must leave build_hash unchanged."
   }
 }

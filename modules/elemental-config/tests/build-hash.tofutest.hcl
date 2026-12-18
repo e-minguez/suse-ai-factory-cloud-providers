@@ -53,7 +53,7 @@ run "core_platform_override_changes_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "Setting core_platform_override must change build_hash."
   }
 }
@@ -71,7 +71,7 @@ run "core_platform_override_value_changes_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "2ed21fd4ad44340543b4bc53fbdd637d922a968254150b2c752e773cf36f329c"
+    condition     = output.build_hash != "5d73974cae5511e228e140ba6b14886b134449067711713b1220eff4ed6413aa"
     error_message = "Changing core_platform_override must change build_hash."
   }
 }
@@ -84,7 +84,7 @@ run "elemental_image_changes_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "Changing elemental_image must change build_hash."
   }
 }
@@ -97,7 +97,7 @@ run "sysext_override_changes_hash_only_when_enabled" {
   }
 
   assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520" && output.effective_sysext_overrides == {}
+    condition     = output.build_hash == "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304" && output.effective_sysext_overrides == {}
     error_message = "An override for an extension no component needs must be inert."
   }
 }
@@ -125,7 +125,7 @@ run "sysext_override_value_changes_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "e2c604ab21cca69dcd6aca9afb98e13cbd52822a629fa6111848321a87b189c0"
+    condition     = output.build_hash != "b4596219dcbdefc9a63ec7b705fa74351823edc61763888152d5cd43ead61f58"
     error_message = "Changing an effective sysext override must change build_hash."
   }
 }
@@ -134,7 +134,7 @@ run "stable_across_plans" {
   command = plan
 
   assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash == "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "build_hash must be stable across plans of the same inputs."
   }
 }
@@ -147,7 +147,7 @@ run "extra_build_inputs_change_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "extra_build_inputs must feed build_hash."
   }
 }
@@ -160,7 +160,7 @@ run "credentials_change_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "Rendered credentials must feed build_hash."
   }
 }
@@ -179,7 +179,7 @@ run "node_set_change_keeps_hash" {
   }
 
   assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash == "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "Adding a GPU node must not change build_hash."
   }
 }
@@ -192,7 +192,7 @@ run "rebuild_zero_keeps_hash" {
   }
 
   assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash == "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "image_rebuild = 0 must not change build_hash."
   }
 }
@@ -205,7 +205,7 @@ run "rebuild_counter_changes_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "Bumping image_rebuild must change build_hash."
   }
 }
@@ -218,7 +218,7 @@ run "rebuild_counter_values_differ" {
   }
 
   assert {
-    condition     = output.build_hash != "512840b95ddc4a82d5ed730e0bb16d230a978bf6f90e3e26f14c32a78bb24c93"
+    condition     = output.build_hash != "59caaaecaebd1419beae5cfc13816d29d41e0737cea25c30fbdb3f0356b1996b"
     error_message = "Each image_rebuild value must give its own build_hash."
   }
 }
@@ -231,7 +231,7 @@ run "local_route_addresses_change_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "local_route_addresses must change build_hash."
   }
 }
@@ -244,7 +244,7 @@ run "local_route_addresses_after_server_change_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520" && output.build_hash != "d522f9648e6127c286fe531cf847bbbe18a483fa738731f28dd87b903c172094"
+    condition     = output.build_hash != "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304" && output.build_hash != "65483e64fd043bead55f964f3f1272c1a5a46a500827b6ada419b6bd6d9d1cc5"
     error_message = "local_route_addresses_after_server must change build_hash, differently from local_route_addresses."
   }
 }

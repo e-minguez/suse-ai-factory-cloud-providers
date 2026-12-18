@@ -87,7 +87,7 @@ run "component_order_does_not_change_the_render" {
   }
 
   assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash == "f023dc85312929c926b9f3b24aeeafea8e578aeb0d2cf0598da0c7cf43ca6304"
     error_message = "Reordering components must not change build_hash."
   }
 }
@@ -251,7 +251,7 @@ run "suse_storage_nodes_keep_hash" {
   }
 
   assert {
-    condition     = output.build_hash == "7d28722e90cf7ab332d22b02a7d50b93754cf879de563515034a1588e8e599dc"
+    condition     = output.build_hash == "6201358763c329c428e5f5e971e80333bf708314db46b09c73b2bb4c285f52a1"
     error_message = "suse_storage_nodes must not change build_hash."
   }
 }
