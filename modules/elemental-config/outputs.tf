@@ -26,7 +26,7 @@ output "node_runtime_ignition" {
 }
 
 output "build_hash" {
-  description = "SHA-256 of every build input: rendered files, release manifest, elemental image, core platform override, sysext overrides and extra_build_inputs. Rebuild the image only when it changes."
+  description = "SHA-256 of every build input: rendered files, release manifest, elemental image, core_platform_image and extra_build_inputs. Rebuild the image only when it changes."
   value       = local.build_hash
 
   precondition {
@@ -60,11 +60,6 @@ output "enabled_sysexts" {
   value       = local.enabled_sysexts
 }
 
-output "effective_sysext_overrides" {
-  description = "sysext_image_overrides narrowed to extensions that are enabled."
-  value       = local.effective_sysext_overrides
-}
-
 output "dockerconfigjson_b64" {
   description = "Base64 dockerconfigjson for the Application Collection pull secret; null without appco credentials."
   value       = local.dockerconfigjson_b64
@@ -78,13 +73,8 @@ output "rancher_bootstrap_password" {
 }
 
 output "release_manifest" {
-  description = "Release manifest for the build host, rewritten in Terraform when beta overrides apply. Same content as release_manifest.yaml in elemental_files."
+  description = "Release manifest for the build host, with corePlatform rewritten when core_platform_image is set. Same content as release_manifest.yaml in elemental_files."
   value       = local.release_manifest
-
-  precondition {
-    condition     = length(local.unknown_sysext_overrides) == 0
-    error_message = "sysext_image_overrides names extension(s) absent from the release manifest: ${join(", ", local.unknown_sysext_overrides)}. The manifest declares: ${join(", ", local.manifest_extension_names)}. Fix the name or set sysext_image_overrides = {}."
-  }
 }
 
 output "release_manifest_url" {

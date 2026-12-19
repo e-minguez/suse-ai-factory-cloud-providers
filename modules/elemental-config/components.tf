@@ -51,8 +51,9 @@ locals {
       sysext            = null
     },
     {
-      name              = "gpu-operator"
-      values_template   = "gpu-operator.yaml.tftpl"
+      name = "gpu-operator"
+      # No values file when both are null: the manifest's driver values apply.
+      values_template   = var.gpu_driver_repository == null && var.gpu_driver_version == null ? null : "gpu-operator.yaml.tftpl"
       values_vars       = { repository = var.gpu_driver_repository, version = var.gpu_driver_version }
       chart_credentials = false
       pull_secret_ns    = null
@@ -113,11 +114,6 @@ locals {
       { namespace = c.pull_secret_ns, dockerconfigjson_b64 = local.dockerconfigjson_b64 }
     ) if c.pull_secret_ns != null
   }
-}
-
-locals {
-  catalog_sysexts           = distinct([for c in local.component_catalog : c.sysext if c.sysext != null])
-  unmapped_sysext_overrides = sort(setsubtract(toset(keys(var.sysext_image_overrides)), toset(local.catalog_sysexts)))
 }
 
 # Warning only: aif-operator deploys without these, but cannot pull its

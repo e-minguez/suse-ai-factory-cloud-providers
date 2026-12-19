@@ -194,8 +194,14 @@ variable "suse_storage_nodes" {
 
 variable "aif_release" {
   type        = string
-  default     = "2.4.0"
+  default     = "https://raw.githubusercontent.com/e-minguez/aif/f1e548ecbc5eeb5ca9718213f4f6e06a16020b89/uc-release-manifest/release_manifest.yaml"
   description = "AI Factory version (X.Y.Z, resolved to tag aif-operator-<version>) or a manifest URL."
+}
+
+variable "core_platform_image" {
+  type        = string
+  default     = null
+  description = "Core platform manifest image (rke2-manifest) written into the release manifest's corePlatform; it pins the OS and RKE2 images. Null keeps the AI Factory manifest's value."
 }
 
 variable "extra_manifests_dir" {
@@ -377,13 +383,13 @@ variable "nvidia_username" {
 variable "gpu_driver_repository" {
   type        = string
   default     = null
-  description = "GPU driver container registry path. Null uses the module's experimental default."
+  description = "Registry path of the precompiled NVIDIA driver container. Null keeps the release manifest's value."
 }
 
 variable "gpu_driver_version" {
   type        = string
   default     = null
-  description = "GPU driver branch. Null uses the module's default."
+  description = "NVIDIA driver branch under the driver repository. Null keeps the release manifest's value."
 }
 
 # --- Deploy-script controlled --------------------------------------------

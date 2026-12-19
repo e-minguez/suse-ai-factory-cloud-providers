@@ -40,12 +40,14 @@ link here.
   the script writes nothing. With several it picks the IPv4 address inside
   `vpc_cidr`, which the initrd network setup has already configured, and writes
   `99-node-ip.yaml`. It retries for up to 60 s in case the address is not up.
-- **`iscsi-prep.sh`.** The `suse-storage` sysext ships `/usr/sbin/iscsid` and
+- **`suse-storage-prereqs.sh`.** The `suse-storage` sysext ships `/usr/sbin/iscsid` and
   nothing under `/etc` (no initiator name, no `iscsid.conf`, no enablement).
   Without them Longhorn volumes bind but the consuming pod never attaches
   (`AttachVolume.Attach ... DeadlineExceeded`). The unit seeds `/etc/iscsi` at
   every boot and starts iscsid with `--no-block`, because ordering a blocking
   start inside a unit that iscsid is ordered after would deadlock.
+  It also loads `dm_crypt` (Longhorn's `KernelModulesLoaded` node check;
+  needed for encrypted volumes), which nothing else loads on the node.
 - **`local-path-prep.service`.** `/opt` is read-only in the initrd, so the data
   directory is created at boot with `mkdir -Z`, which applies the
   `container_file_t` label from rke2-selinux.
@@ -60,8 +62,7 @@ link here.
   before user data. Editing a comment never rebuilds the image, and per-node
   Ignition shrinks (about 5 KB to under 1 KB for a server).
 - **`build_hash`.** SHA-256 over the stripped files, the manifest body, the
-  image, `core_platform_override`, the effective sysext overrides,
-  `extra_build_inputs` and `image_rebuild` when greater than 0. It is the only
+  image, `core_platform_image`, `extra_build_inputs` and `image_rebuild` when greater than 0. It is the only
   rebuild trigger.
 - **Chart dependencies.** The `rancher -> cert-manager` injection is dropped;
   elemental resolves `dependsOn` from the manifest and inserts dependencies

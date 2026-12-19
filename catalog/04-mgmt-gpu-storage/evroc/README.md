@@ -132,8 +132,7 @@ terraform -chdir=clusters/mgmt output -raw rancher_url
   ```
 
   The GPU node reports `nvidia.com/gpu` in its capacity once the operator is
-  ready. The module uses an experimental precompiled SLES 16.1 driver build by
-  default: see [docs/workarounds.md](../../../docs/workarounds.md).
+  ready. The driver is the release manifest's precompiled SLES 16.0 build.
 - Check storage. SUSE Storage must be the default StorageClass, and its pods
   must run:
 

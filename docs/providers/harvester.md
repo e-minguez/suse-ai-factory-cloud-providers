@@ -171,11 +171,11 @@ node image replaces every node.
 - **Sizes.** `*_instance_type` is `"<vcpu>x<memory_gib>"` (`"8x32"`). Defaults:
   control plane `"8x32"`, build host `"4x8"` (`jumphost_instance_type`); worker and
   GPU pools must set it.
-- **user_data.** Plain Ignition JSON in a `harvester_cloudinit_secret` (NoCloud,
-  key `userdata`), no gzip. The limit is 900000 bytes (Secret limit 1 MiB; tested
+- **user_data.** Plain Ignition JSON in a `harvester_cloudinit_secret` (config
+  drive, key `userdata`), no gzip. The limit is 900000 bytes (Secret limit 1 MiB; tested
   up to 920429 bytes). Kernel command line `console=ttyS0
-  ignition.platform.id=kubevirt`; Ignition 2.26 in the image reads the NoCloud
-  disk.
+  ignition.platform.id=kubevirt`. Ignition reads the config drive (`config-2`)
+  from 2.14; NoCloud only from 2.24, and the SLES 16.0 image ships 2.21.
 - **Guest agent.** The Elemental base OS ships qemu-guest-agent; udev starts it
   when KubeVirt adds the agent port. Harvester reports node addresses, and
   apply waits for them (`wait_for_lease`, IP back about 80 s after a restart).

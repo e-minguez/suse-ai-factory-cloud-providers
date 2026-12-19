@@ -79,4 +79,4 @@ See [examples/vultr/README.md](../../../examples/vultr/README.md#troubleshooting
 
 - "Plans not available in region": no stock, or a missing `vultr_api_key`.
 - Plan fails on `suse_storage_nodes`: fewer than three nodes would get disks.
-- Longhorn PVC binds but the pod hangs in `ContainerCreating`: `systemctl status iscsi-prep.service iscsid` on the node.
+- Longhorn PVC binds but the pod hangs in `ContainerCreating`: `systemctl status suse-storage-prereqs.service iscsid` on the node.

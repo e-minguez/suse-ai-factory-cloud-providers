@@ -113,7 +113,7 @@ stand-ins for testing the worker path.
 | Node has no `/etc/rancher`, `rke2-server` inactive | Network hook failed. `journalctl -b \| grep configure-network`; the check in `modules/vultr/README.md`. |
 | Bare metal node has no VPC address, second NIC `NO-CARRIER` | Host port not lit. Check `/sys/class/net/<if>/carrier` and `GET /v2/bare-metals/<id>/vpcs`; contact Vultr if the attachment exists. |
 | Host reports `active` but never answers | Firmware boot mode of a reused bare metal host; `vultr-cli bare-metal vnc <id>`. |
-| Longhorn PVC binds but the pod hangs in `ContainerCreating` | `systemctl status iscsi-prep.service iscsid` on the node. |
+| Longhorn PVC binds but the pod hangs in `ContainerCreating` | `systemctl status suse-storage-prereqs.service iscsid` on the node. |
 | local-path PVC `Pending`, `mkdir ... Permission denied` | `systemctl status local-path-prep.service`; `ls -ldZ /opt/local-path-provisioner` should be `container_file_t`. |
 | `k8s-config-installer.service` "could not be found" | Expected: the unit removes itself on success. |
 | Ingress backends all unhealthy | Health check is HTTP `/ping` on 8080 from the Traefik `HelmChartConfig`; never point it at 80/443 (PROXY header required). |

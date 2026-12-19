@@ -74,12 +74,11 @@ suse_registry_username = "REPLACE_WITH_YOUR_SUSE_REGISTRY_USERNAME"
 suse_registry_password = "REPLACE_WITH_YOUR_SUSE_REGISTRY_PASSWORD"
 nvidia_api_key         = "REPLACE_WITH_YOUR_NVIDIA_NGC_API_KEY"
 
-# GPU operator driver source. DO NOT CHANGE until SUSE publishes SLES 16.1
-# precompiled drivers under registry.suse.com/third-party/nvidia: left unset,
-# the module uses an experimental OBS build of branch 615, the only driver
-# known to load on the nodes' 16.1 kernel. See ../../docs/workarounds.md.
+# GPU operator driver source. Left unset, the release manifest's precompiled
+# driver applies; the repository needs a tag for the node kernel
+# (<version>-<uname -r>-sles16.0).
 # gpu_driver_repository = "registry.suse.com/third-party/nvidia"
-# gpu_driver_version    = "..."
+# gpu_driver_version    = "595"
 
 # --------------------------------------------------------------------------
 # Sizing
@@ -238,8 +237,6 @@ control_plane_public_ip = false
 # lists them.
 # aif_release = "2.4.0"
 
-# The build inputs elemental_image, core_platform_override,
-# sysext_image_overrides, image_disk_size and fips keep the module defaults.
-# core_platform_override must not be null: the GA OS image ignores
-# bootloader.initrdExtensions. See ../../modules/evroc/README.md and
+# The build inputs elemental_image, core_platform_image, image_disk_size and
+# fips keep the module defaults. See ../../modules/evroc/README.md and
 # ../../docs/providers/evroc.md.

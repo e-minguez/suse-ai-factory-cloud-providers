@@ -488,7 +488,7 @@ run "sizing_profile_changes_build_hash" {
   }
 
   assert {
-    condition     = output.build_hash != "eaccbce8f7d4bae47d272a60b2a6f5d824465f261d9b0fd21b1b0ff1cb745e5b"
+    condition     = output.build_hash != "f437056df8a8ca588ba996ae143d23a0c434a418d993877b08f3ab67263116a6"
     error_message = "observability_sizing_profile must change build_hash."
   }
 }

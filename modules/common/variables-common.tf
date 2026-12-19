@@ -328,7 +328,7 @@ variable "keep_build_artifacts" {
 
 variable "elemental_image" {
   type        = string
-  default     = "registry.suse.com/beta/uc/elemental:3.1.0-6.5"
+  default     = "registry.suse.com/elemental/elemental:3.1.0-4.17"
   description = "Container image that runs `elemental customize` on the build host."
 }
 
@@ -357,7 +357,7 @@ variable "etcd_unsafe_no_fsync" {
 
 variable "aif_release" {
   type        = string
-  default     = "2.4.0"
+  default     = "https://raw.githubusercontent.com/e-minguez/aif/f1e548ecbc5eeb5ca9718213f4f6e06a16020b89/uc-release-manifest/release_manifest.yaml"
   description = "AI Factory release: a manifest URL (http:// or https://), or a version X.Y.Z[-pre] resolved to the SUSE/aif tag aif-operator-<version>."
 
   validation {
@@ -380,42 +380,14 @@ variable "extra_manifests_dir" {
   description = "Directory of Kubernetes manifests (*.yaml, *.yml) to bundle into the Elemental image. Applied once at first boot."
 }
 
-variable "core_platform_override" {
-  type = object({
-    os_image_base      = string
-    os_image_iso       = string
-    kubernetes_version = string
-    kubernetes_image   = string
-  })
-  default = {
-    os_image_base      = "registry.suse.com/beta/uc/base-os-kernel-default:16.1-73.2"
-    os_image_iso       = "registry.suse.com/beta/uc/base-os-kernel-default-iso:16.1-73.3"
-    kubernetes_version = "v1.35.6+rke2r1"
-    kubernetes_image   = "registry.suse.com/elemental/rke2/rke2-tar:1.35.6_rke2r1-9.1"
-  }
-  description = "Beta workaround: flatten the release manifest into a core platform manifest pinning these images; null disables it. See docs/workarounds.md."
+variable "core_platform_image" {
+  type        = string
+  default     = null
+  description = "Core platform manifest image (rke2-manifest) written into the release manifest's corePlatform; it pins the OS and RKE2 images. Null keeps the AI Factory manifest's value."
 
   validation {
-    condition = var.core_platform_override == null || !can(regex(
-      "registry\\.suse\\.com/elemental/base-os-kernel-default", var.core_platform_override.os_image_iso
-    ))
-    error_message = "core_platform_override.os_image_iso points at the GA elemental/ repo, whose elemental3ctl ignores initrdExtensions. Use a beta/uc/ image."
-  }
-}
-
-variable "sysext_image_overrides" {
-  type        = map(string)
-  default     = { suse-storage = "registry.suse.com/beta/uc/longhorn:5.279-4.13" }
-  description = "Beta workaround: per-extension OCI image overrides written into the release manifest, keyed by extension name. See docs/workarounds.md."
-
-  validation {
-    condition     = alltrue([for name in keys(var.sysext_image_overrides) : can(regex("^[a-z0-9][a-z0-9._-]*$", name))])
-    error_message = "sysext_image_overrides keys must be extension names as the release manifest spells them, for example \"suse-storage\"."
-  }
-
-  validation {
-    condition     = alltrue([for image in values(var.sysext_image_overrides) : length(image) > 0 && !can(regex("[[:space:]'\"]", image))])
-    error_message = "sysext_image_overrides values must be non-empty OCI image references without whitespace or quotes."
+    condition     = var.core_platform_image == null || can(regex("^[^[:space:]'\"]+$", var.core_platform_image))
+    error_message = "core_platform_image must be an OCI image reference without whitespace or quotes."
   }
 }
 
@@ -643,16 +615,14 @@ variable "nvidia_username" {
 
 variable "gpu_driver_repository" {
   type        = string
-  default     = "registry.opensuse.org/home/eminguez/branches/home/avicenzi/nvidia-for-bci-161/containerfile/third-party/nvidia"
-  description = "Registry path of the precompiled NVIDIA driver container. Experimental default; see docs/workarounds.md."
-  nullable    = false
+  default     = null
+  description = "Registry path of the precompiled NVIDIA driver container. Null keeps the release manifest's value."
 }
 
 variable "gpu_driver_version" {
   type        = string
-  default     = "615"
-  description = "NVIDIA driver branch of the precompiled driver container; must exist under gpu_driver_repository."
-  nullable    = false
+  default     = null
+  description = "NVIDIA driver branch of the precompiled driver container; must exist under the driver repository. Null keeps the release manifest's value."
 }
 
 variable "rancher_hostname" {

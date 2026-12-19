@@ -304,11 +304,31 @@ tf__pass_total() {
   case "${DEPLOY_PASS_TOTAL:-}" in "" | *[!0-9]*) echo 1 ;; *) echo "$DEPLOY_PASS_TOTAL" ;; esac
 }
 
+# User args after `--` go to every pass, except -replace: it is one-shot, so it
+# goes to the first pass only (a later pass would replace the new object again).
 tf__plan_args() {
   TF__PLAN_ARGS=()
-  local a
-  for a in ${DEPLOY_VAR_FILES[@]+"${DEPLOY_VAR_FILES[@]}"} "$@" ${DEPLOY_TF_ARGS[@]+"${DEPLOY_TF_ARGS[@]}"}; do
-    [ "$a" = -auto-approve ] || TF__PLAN_ARGS+=("$a")
+  local a skip=0 later=0
+  [ "${TF_PASS_INDEX:-1}" -le 1 ] || later=1
+  for a in ${DEPLOY_VAR_FILES[@]+"${DEPLOY_VAR_FILES[@]}"} "$@"; do
+    TF__PLAN_ARGS+=("$a")
+  done
+  for a in ${DEPLOY_TF_ARGS[@]+"${DEPLOY_TF_ARGS[@]}"}; do
+    if [ "$skip" = 1 ]; then
+      skip=0
+      continue
+    fi
+    [ "$a" != -auto-approve ] || continue
+    if [ "$later" = 1 ]; then
+      case "$a" in
+        -replace=*) continue ;;
+        -replace)
+          skip=1
+          continue
+          ;;
+      esac
+    fi
+    TF__PLAN_ARGS+=("$a")
   done
 }
 

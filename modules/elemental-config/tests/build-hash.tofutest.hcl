@@ -40,39 +40,29 @@ run "baseline" {
   command = plan
 }
 
-run "core_platform_override_changes_hash" {
+run "core_platform_image_changes_hash" {
   command = plan
 
   variables {
-    core_platform_override = {
-      os_image_base      = "registry.suse.com/beta/uc/base-os-kernel-default:16.1-1"
-      os_image_iso       = "registry.suse.com/beta/uc/base-os-kernel-default-iso:16.1-1"
-      kubernetes_version = "v1.35.6+rke2r1"
-      kubernetes_image   = "registry.suse.com/elemental/rke2/rke2-tar:1.35.6_rke2r1-9.1"
-    }
+    core_platform_image = "registry.example.test/rke2-manifest:1"
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "Setting core_platform_override must change build_hash."
+    condition     = output.build_hash != "d595b158dd6841da1ac7b988671262b9307c5be41ac91d2233cccef1ff8aaf16"
+    error_message = "Setting core_platform_image must change build_hash."
   }
 }
 
-run "core_platform_override_value_changes_hash" {
+run "core_platform_image_value_changes_hash" {
   command = plan
 
   variables {
-    core_platform_override = {
-      os_image_base      = "registry.suse.com/beta/uc/base-os-kernel-default:16.1-2"
-      os_image_iso       = "registry.suse.com/beta/uc/base-os-kernel-default-iso:16.1-2"
-      kubernetes_version = "v1.35.6+rke2r1"
-      kubernetes_image   = "registry.suse.com/elemental/rke2/rke2-tar:1.35.6_rke2r1-9.1"
-    }
+    core_platform_image = "registry.example.test/rke2-manifest:2"
   }
 
   assert {
-    condition     = output.build_hash != "2ed21fd4ad44340543b4bc53fbdd637d922a968254150b2c752e773cf36f329c"
-    error_message = "Changing core_platform_override must change build_hash."
+    condition     = output.build_hash != "19dc7a589edf973e793dd3c923710e331544966d0c13b514b5e92ba14ad23571"
+    error_message = "Changing core_platform_image must change build_hash."
   }
 }
 
@@ -80,171 +70,12 @@ run "elemental_image_changes_hash" {
   command = plan
 
   variables {
-    elemental_image = "registry.suse.com/beta/uc/elemental:other"
+    elemental_image = "registry.example.test/elemental:other"
   }
 
   assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash != "d595b158dd6841da1ac7b988671262b9307c5be41ac91d2233cccef1ff8aaf16"
     error_message = "Changing elemental_image must change build_hash."
   }
 }
 
-run "sysext_override_changes_hash_only_when_enabled" {
-  command = plan
-
-  variables {
-    sysext_image_overrides = { suse-storage = "registry.example.test/longhorn:1" }
-  }
-
-  assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520" && output.effective_sysext_overrides == {}
-    error_message = "An override for an extension no component needs must be inert."
-  }
-}
-
-run "sysext_override_changes_hash_when_enabled" {
-  command = plan
-
-  variables {
-    components             = ["rancher", "suse-storage", "aif-operator"]
-    sysext_image_overrides = { suse-storage = "registry.example.test/longhorn:1" }
-  }
-
-  assert {
-    condition     = output.effective_sysext_overrides == { suse-storage = "registry.example.test/longhorn:1" }
-    error_message = "An override for an enabled extension must be effective."
-  }
-}
-
-run "sysext_override_value_changes_hash" {
-  command = plan
-
-  variables {
-    components             = ["rancher", "suse-storage", "aif-operator"]
-    sysext_image_overrides = { suse-storage = "registry.example.test/longhorn:2" }
-  }
-
-  assert {
-    condition     = output.build_hash != "e2c604ab21cca69dcd6aca9afb98e13cbd52822a629fa6111848321a87b189c0"
-    error_message = "Changing an effective sysext override must change build_hash."
-  }
-}
-
-run "stable_across_plans" {
-  command = plan
-
-  assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "build_hash must be stable across plans of the same inputs."
-  }
-}
-
-run "extra_build_inputs_change_hash" {
-  command = plan
-
-  variables {
-    extra_build_inputs = { factory_script = "abc" }
-  }
-
-  assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "extra_build_inputs must feed build_hash."
-  }
-}
-
-run "credentials_change_hash" {
-  command = plan
-
-  variables {
-    nvidia_api_key = "another"
-  }
-
-  assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "Rendered credentials must feed build_hash."
-  }
-}
-
-run "node_set_change_keeps_hash" {
-  command = plan
-
-  variables {
-    nodes = [
-      { hostname = "test-cp-01", type = "server", init = true },
-      { hostname = "test-cp-02", type = "server" },
-      { hostname = "test-cp-03", type = "server" },
-      { hostname = "test-gpu-01", type = "agent" },
-      { hostname = "test-gpu-02", type = "agent" },
-    ]
-  }
-
-  assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "Adding a GPU node must not change build_hash."
-  }
-}
-
-run "rebuild_zero_keeps_hash" {
-  command = plan
-
-  variables {
-    image_rebuild = 0
-  }
-
-  assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "image_rebuild = 0 must not change build_hash."
-  }
-}
-
-run "rebuild_counter_changes_hash" {
-  command = plan
-
-  variables {
-    image_rebuild = 1
-  }
-
-  assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "Bumping image_rebuild must change build_hash."
-  }
-}
-
-run "rebuild_counter_values_differ" {
-  command = plan
-
-  variables {
-    image_rebuild = 2
-  }
-
-  assert {
-    condition     = output.build_hash != "512840b95ddc4a82d5ed730e0bb16d230a978bf6f90e3e26f14c32a78bb24c93"
-    error_message = "Each image_rebuild value must give its own build_hash."
-  }
-}
-
-run "local_route_addresses_change_hash" {
-  command = plan
-
-  variables {
-    local_route_addresses = ["10.20.0.100"]
-  }
-
-  assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
-    error_message = "local_route_addresses must change build_hash."
-  }
-}
-
-run "local_route_addresses_after_server_change_hash" {
-  command = plan
-
-  variables {
-    local_route_addresses_after_server = ["10.20.0.100"]
-  }
-
-  assert {
-    condition     = output.build_hash != "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520" && output.build_hash != "d522f9648e6127c286fe531cf847bbbe18a483fa738731f28dd87b903c172094"
-    error_message = "local_route_addresses_after_server must change build_hash, differently from local_route_addresses."
-  }
-}

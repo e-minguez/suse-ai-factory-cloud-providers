@@ -30,3 +30,5 @@ components:
         password: ${jsonencode(appco_password)}
 %{ endif ~}
 %{ endfor ~}
+    # Required by elemental >= 3.1 with Kubernetes; defined in the core manifest.
+    - chart: elemental-lifecycle-manager

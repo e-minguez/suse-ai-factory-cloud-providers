@@ -14,8 +14,10 @@ Platform behaviour that shapes the module (checked in the
   wrote it is running. The image is the size of the whole volume.
 - Harvester has no instance types, no security groups on VLAN networks and no
   public IPs. VM networks take their addresses from DHCP on the physical network.
-- Ignition's `kubevirt` platform reads the NoCloud disk (Ignition 2.26 in the
-  image) and does not decompress user_data. A Secret holds up to 1 MiB.
+- Ignition's `kubevirt` platform reads a config drive (`config-2`) on every
+  Ignition from 2.14; NoCloud needs 2.24 and SLES 16.0 ships 2.21, so nodes use
+  `cloudinit.type = "configDrive"`. It does not decompress user_data. A Secret
+  holds up to 1 MiB.
 - The Elemental base OS ships qemu-guest-agent, started by udev when KubeVirt
   adds the agent port: Harvester reports node addresses (`wait_for_lease`).
 - A VIP added with gratuitous ARP is reachable on the KubeVirt bridge from the

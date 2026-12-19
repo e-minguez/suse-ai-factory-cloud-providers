@@ -58,7 +58,6 @@ run "default_components_in_canonical_order" {
     condition = alltrue([
       for p in [
         "kubernetes/helm/values/rancher.yaml",
-        "kubernetes/helm/values/gpu-operator.yaml",
         "kubernetes/helm/values/local-path-provisioner.yaml",
         "kubernetes/helm/values/aif-operator.yaml",
         "kubernetes/manifests/local-path-provisioner-pull-secret-priority.yaml",
@@ -69,13 +68,18 @@ run "default_components_in_canonical_order" {
   }
 
   assert {
+    condition     = !contains(output.elemental_file_names, "kubernetes/helm/values/gpu-operator.yaml") && !strcontains(output.elemental_files["release.yaml"], "gpu-operator.yaml")
+    error_message = "Without gpu_driver_* the manifest's driver values apply: no gpu-operator values file."
+  }
+
+  assert {
     condition     = alltrue([for p in output.elemental_file_names : endswith(p, "-priority.yaml") if startswith(p, "kubernetes/manifests/")])
     error_message = "Image manifests must be *-priority.yaml: elemental applies the others only after every HelmChart job completes."
   }
 
   assert {
-    condition     = strcontains(output.elemental_files["butane.yaml"], "local-path-prep.service") && !strcontains(output.elemental_files["butane.yaml"], "iscsi-prep")
-    error_message = "local-path-prep is on and iscsi-prep is off by default."
+    condition     = strcontains(output.elemental_files["butane.yaml"], "local-path-prep.service") && !strcontains(output.elemental_files["butane.yaml"], "suse-storage-prereqs")
+    error_message = "local-path-prep is on and suse-storage-prereqs is off by default."
   }
 }
 
@@ -87,7 +91,7 @@ run "component_order_does_not_change_the_render" {
   }
 
   assert {
-    condition     = output.build_hash == "32d47feaf712e183d30b45272199edf054a5e85e5e3b3c3106a6895be2433520"
+    condition     = output.build_hash == "d595b158dd6841da1ac7b988671262b9307c5be41ac91d2233cccef1ff8aaf16"
     error_message = "Reordering components must not change build_hash."
   }
 }
@@ -110,8 +114,13 @@ run "storage_chart_pulls_in_its_sysext" {
   }
 
   assert {
-    condition     = strcontains(output.elemental_files["butane.yaml"], "iscsi-prep.service") && !strcontains(output.elemental_files["butane.yaml"], "local-path-prep")
-    error_message = "iscsi-prep is on and local-path-prep is off for suse-storage."
+    condition     = strcontains(output.elemental_files["butane.yaml"], "suse-storage-prereqs.service") && !strcontains(output.elemental_files["butane.yaml"], "local-path-prep")
+    error_message = "suse-storage-prereqs is on and local-path-prep is off for suse-storage."
+  }
+
+  assert {
+    condition     = strcontains(output.elemental_files["butane.yaml"], "modprobe dm_crypt")
+    error_message = "suse-storage-prereqs must load dm_crypt for Longhorn encrypted volumes."
   }
 
   assert {
@@ -158,6 +167,19 @@ run "gpu_operator_values_render" {
   assert {
     condition     = yamldecode(output.elemental_files["kubernetes/helm/values/gpu-operator.yaml"]).driver.version == "999"
     error_message = "gpu_driver_version must reach the gpu-operator values."
+  }
+}
+
+run "gpu_operator_values_partial" {
+  command = plan
+
+  variables {
+    gpu_driver_version = "620"
+  }
+
+  assert {
+    condition     = yamldecode(output.elemental_files["kubernetes/helm/values/gpu-operator.yaml"]).driver == { usePrecompiled = true, version = "620" }
+    error_message = "A null gpu_driver_repository must leave the repository to the manifest."
   }
 }
 
@@ -251,7 +273,7 @@ run "suse_storage_nodes_keep_hash" {
   }
 
   assert {
-    condition     = output.build_hash == "7d28722e90cf7ab332d22b02a7d50b93754cf879de563515034a1588e8e599dc"
+    condition     = output.build_hash == "86b01c33b1612d46cb49330b955e090c7d4c56cfa35902f3be269189ddb90125"
     error_message = "suse_storage_nodes must not change build_hash."
   }
 }
@@ -325,9 +347,22 @@ run "managed_vip_charts_first" {
   assert {
     condition = (
       [for c in yamldecode(output.elemental_files["release.yaml"]).components.helm : c.chart] ==
-      ["metallb", "endpoint-copier-operator", "rancher", "gpu-operator", "local-path-provisioner", "aif-operator"]
+      ["metallb", "endpoint-copier-operator", "rancher", "gpu-operator", "local-path-provisioner", "aif-operator", "elemental-lifecycle-manager"]
     )
     error_message = "With a managed apiVIP, metallb and endpoint-copier-operator come first in release.yaml."
+  }
+}
+
+run "lifecycle_manager_always_listed" {
+  command = plan
+
+  variables {
+    components = ["local-path-provisioner"]
+  }
+
+  assert {
+    condition     = [for c in yamldecode(output.elemental_files["release.yaml"]).components.helm : c.chart] == ["local-path-provisioner", "elemental-lifecycle-manager"]
+    error_message = "elemental >= 3.1 needs elemental-lifecycle-manager in release.yaml, listed last."
   }
 }
 

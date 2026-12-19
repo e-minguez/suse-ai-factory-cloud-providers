@@ -16,7 +16,8 @@ locals {
   }
 }
 
-# NoCloud: Harvester stores user_data under the key "userdata"; Ignition reads it as is.
+# Config drive (config-2): Ignition reads it from 2.14, NoCloud only from 2.24
+# (SLES 16.0 ships 2.21). user_data is under the key "userdata", read as is.
 resource "harvester_cloudinit_secret" "node" {
   for_each = local.nodes
 
@@ -77,7 +78,7 @@ resource "harvester_virtualmachine" "node" {
   }
 
   cloudinit {
-    type                  = "noCloud"
+    type                  = "configDrive"
     user_data_secret_name = harvester_cloudinit_secret.node[each.key].name
   }
 
