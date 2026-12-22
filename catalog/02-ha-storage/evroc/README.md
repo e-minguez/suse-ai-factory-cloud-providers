@@ -109,4 +109,4 @@ See [examples/evroc/README.md](../../../examples/evroc/README.md#troubleshooting
 - `cannot deploy a GPU VM in zone "b"`: GPU VMs run in zone `a` only. Do not pin the GPU pool to another zone.
 - `not enough quota ... nvidia.com/AD102GL_L40S` at apply: GPU quota is missing. Compare `provider_details.gpu_quota_request` with your allowance.
 - Plan fails on `suse_storage_nodes`: fewer than three nodes would get disks.
-- Longhorn PVC binds but the pod hangs in `ContainerCreating`: `systemctl status iscsi-prep.service iscsid` on the node.
+- Longhorn PVC binds but the pod hangs in `ContainerCreating`: `systemctl status suse-storage-prereqs.service iscsid` on the node.

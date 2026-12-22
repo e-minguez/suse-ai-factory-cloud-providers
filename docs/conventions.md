@@ -159,7 +159,9 @@ initrd hook.
 only defines passes; `scripts/lib/tf.sh` and `scripts/lib/deploy-common.sh` do
 the rest. Each pass runs `plan -out`, shows replacements and destroys, asks for
 confirmation (unless `--yes`), then applies the saved plan with `apply -json`,
-rendered by `jq`. `-v` streams plain Terraform output, `-q` prints step headers,
+rendered by `jq`. Arguments after `--` go to every pass's plan, except `-replace`,
+which goes to the first pass only (a later pass would replace the new object
+again). `-v` streams plain Terraform output, `-q` prints step headers,
 diagnostics and the summary, and without a TTY it prints one line per finished
 resource group. On failure it prints the diagnostics, the last 30 log lines and
 the log path. Logs are in `.deploy/logs/<ts>/`. `--wait` then runs `scripts/kubeconfig.sh` (output

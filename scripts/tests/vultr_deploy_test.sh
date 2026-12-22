@@ -102,4 +102,13 @@ hasnt "stub leftovers ran"
 hasnt "sekret"
 hasnt "envkey"
 
+# --- -replace goes to pass 1 only; other user args reach every pass
+run "$EX" --yes -- -replace=module.ai_factory.vultr_instance.control_plane[1] -var=x=1
+plans=$(grep '^plan ' "$W/state/calls.log")
+first=$(head -n 1 <<<"$plans")
+last=$(tail -n 1 <<<"$plans")
+grep -qF -- "-replace=" <<<"$first" || fail "replace: missing in pass 1"
+! grep -qF -- "-replace" <<<"$last" || fail "replace: passed to pass 2"
+grep -qF -- "-var=x=1" <<<"$last" || fail "replace: other args dropped from pass 2"
+
 echo ok

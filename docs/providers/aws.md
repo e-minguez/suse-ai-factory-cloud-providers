@@ -251,9 +251,12 @@ unless `keep_build_artifacts = true`), the script builds and uploads the image
 again; the AMI is not replaced, so the upload is unused.
 
 The add-on components ([ADR 010](../decisions/010-security-observability.md))
-take most of the budget. A management cluster with every component,
-cert-manager, suse-storage and two SSH keys measures 16147 bytes
-(`modules/aws/tests/user-data-size.tftest.hcl`). Long RSA SSH keys or extra
+take most of the budget; `security-management` alone adds about 4.7 KB. A
+management cluster with cert-manager, suse-storage, observability and two SSH
+keys measures about 11.7 KB (`modules/aws/tests/user-data-size.tftest.hcl`).
+Adding `security-management` measures 16379 bytes with Terraform and 16725 with
+OpenTofu, whose gzip output is larger: that combination fails the plan with
+OpenTofu and leaves no headroom with Terraform. Long RSA SSH keys or extra
 components can exceed the limit; ed25519 keys are shortest. On a first apply
 the certificates are unknown at plan time, so an overflow fails at apply.
 

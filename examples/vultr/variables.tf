@@ -97,8 +97,14 @@ variable "image_id" {
 
 variable "aif_release" {
   type        = string
-  default     = "2.4.0"
+  default     = "https://raw.githubusercontent.com/e-minguez/aif/f1e548ecbc5eeb5ca9718213f4f6e06a16020b89/uc-release-manifest/release_manifest.yaml"
   description = "AI Factory version (X.Y.Z) or a release manifest URL."
+}
+
+variable "core_platform_image" {
+  type        = string
+  default     = null
+  description = "Core platform manifest image (rke2-manifest) written into the release manifest's corePlatform; it pins the OS and RKE2 images. Null keeps the AI Factory manifest's value."
 }
 
 variable "extra_manifests_dir" {

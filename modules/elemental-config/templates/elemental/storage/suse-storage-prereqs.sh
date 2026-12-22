@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Seeds the /etc state open-iSCSI needs and starts iscsid. Run at every boot
-# by iscsi-prep.service; the suse-storage sysext ships /usr only.
+# Host prerequisites for SUSE Storage (Longhorn): loads dm_crypt, seeds the /etc
+# state open-iSCSI needs (the sysext ships /usr only) and starts iscsid. Run at
+# every boot by suse-storage-prereqs.service.
 # see docs/decisions/001-elemental-config-rationale.md
 set -euo pipefail
 
-log() { echo "iscsi-prep: $*"; }
+log() { echo "suse-storage-prereqs: $*"; }
+
+# Longhorn's node check wants dm_crypt (encrypted volumes); nothing loads it.
+if modprobe dm_crypt 2>/dev/null; then
+  log "dm_crypt loaded"
+else
+  log "WARNING: modprobe dm_crypt failed; encrypted Longhorn volumes will not work"
+fi
 
 for _ in $(seq 1 30); do
   [ -x /usr/sbin/iscsid ] && break

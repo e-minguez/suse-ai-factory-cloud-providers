@@ -46,7 +46,7 @@ kubectl describe node | grep nvidia.com/gpu        # GPU capacity 1
 terraform -chdir=clusters/box output -raw next_steps   # Rancher URL, ssh, kubeconfig
 ```
 
-`clusters/box/kubeconfig.sh` prints to stdout without `-o`. The GPU operator can take several minutes to show the GPU. The module uses an experimental precompiled SLES 16.1 GPU driver by default; see [workarounds](../../../docs/workarounds.md).
+`clusters/box/kubeconfig.sh` prints to stdout without `-o`. The GPU operator can take several minutes to show the GPU. The driver is the release manifest's precompiled SLES 16.0 build.
 
 Rancher and the Kubernetes API share the one public IP (the API VIP). The default hostnames are sslip.io names of that IP. With `ingress_domain`, create an A record `*.<domain>` to it. Nodes have no public IP. ICMP is blocked, so ping fails; probe TCP instead. See [Networking](../../../docs/providers/evroc.md#networking) and [API VIP](../../../docs/providers/evroc.md#api-vip).
 
@@ -101,6 +101,8 @@ disk as etcd. In the test run one etcd disk sync took 1.6 s, rke2 lost its
 lease (`leaderelection lost for rke2-etcd`) and exited. etcd keeps running
 after rke2 exits, but its log output is no longer read, so it blocks and
 stops answering ([rancher/rke2#11056](https://github.com/rancher/rke2/issues/11056)).
+RKE2 v1.36.5 and later carry the fix (the default core platform ships
+v1.37.2); this section applies to older core platforms only.
 Every restart of rke2 then times out against it. It does not recover by
 itself. With one control plane the whole cluster is down; with three, the
 other nodes keep it up.
@@ -115,5 +117,4 @@ systemctl start rke2-server
 
 Without the script, stop the service and run `pkill -9 -f containerd-shim`.
 The node is `Ready` again within minutes; the GPU operator redeploys its pods
-and the GPU is allocatable a few minutes later. See
-[workarounds](../../../docs/workarounds.md).
+and the GPU is allocatable a few minutes later.

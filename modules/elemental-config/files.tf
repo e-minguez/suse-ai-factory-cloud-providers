@@ -8,7 +8,7 @@ locals {
     for u in var.extra_butane_units : { for k, v in u : k => v if v != null }
   ]))
 
-  enabled_iscsi_prep      = contains(local.enabled_sysexts, "suse-storage")
+  enabled_storage_prereqs = contains(local.enabled_sysexts, "suse-storage")
   enabled_local_path_prep = contains(local.enabled_components, "local-path-provisioner")
   suse_storage_enabled    = contains(local.enabled_components, "suse-storage")
 
@@ -43,8 +43,8 @@ locals {
         local_route_addresses              = var.local_route_addresses
         local_route_addresses_after_server = var.local_route_addresses_after_server
         local_routes_script                = file("${path.module}/templates/elemental/network/local-routes.sh")
-        enable_iscsi_prep                  = local.enabled_iscsi_prep
-        iscsi_prep_script                  = file("${path.module}/templates/elemental/storage/iscsi-prep.sh")
+        enable_storage_prereqs             = local.enabled_storage_prereqs
+        storage_prereqs_script             = file("${path.module}/templates/elemental/storage/suse-storage-prereqs.sh")
         enable_local_path_prep             = local.enabled_local_path_prep
         enable_debugfs                     = contains(local.enabled_components, "observability-agent")
         extra_units_yaml                   = local.extra_units_yaml
@@ -121,12 +121,11 @@ locals {
   # The rebuild counter is mixed in only when > 0, so 0 leaves the hash unchanged.
   build_inputs = merge(
     {
-      files                  = local.elemental_files
-      manifest               = local.manifest_body
-      image                  = var.elemental_image
-      core_platform_override = var.core_platform_override
-      sysext_overrides       = local.effective_sysext_overrides
-      extra                  = var.extra_build_inputs
+      files               = local.elemental_files
+      manifest            = local.manifest_body
+      image               = var.elemental_image
+      core_platform_image = var.core_platform_image
+      extra               = var.extra_build_inputs
     },
     var.image_rebuild > 0 ? { rebuild = var.image_rebuild } : {},
   )

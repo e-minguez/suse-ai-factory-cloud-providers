@@ -48,12 +48,12 @@ run "version_resolves_to_tag_url" {
   }
 }
 
-run "default_release_is_a_version" {
+run "default_release_is_pinned" {
   command = plan
 
   assert {
-    condition     = strcontains(output.release_manifest_url, "/refs/tags/aif-operator-")
-    error_message = "The default aif_release must resolve through a tag."
+    condition     = strcontains(output.release_manifest_url, "/refs/tags/aif-operator-") || can(regex("/[0-9a-f]{40}/", output.release_manifest_url))
+    error_message = "The default aif_release must be immutable: a version (tag) or a manifest URL pinned to a commit."
   }
 }
 
@@ -78,7 +78,7 @@ run "different_release_changes_url" {
   }
 
   assert {
-    condition     = output.release_manifest_url != run.default_release_is_a_version.release_manifest_url
+    condition     = output.release_manifest_url != run.default_release_is_pinned.release_manifest_url
     error_message = "A different aif_release must change the manifest URL."
   }
 }
