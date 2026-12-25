@@ -5,8 +5,8 @@ go 1.27.1
 require (
 	github.com/hashicorp/hcl/v2 v2.26.0
 	github.com/hashicorp/terraform-config-inspect v0.0.0-20260904064934-75d64de68c31
-	github.com/zclconf/go-cty v1.20.0
-	golang.org/x/crypto v0.61.0
+	github.com/zclconf/go-cty v1.20.1
+	golang.org/x/crypto v0.62.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
